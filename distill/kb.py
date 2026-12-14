@@ -14,6 +14,7 @@ YAML parser, so `check` does not catch every malformed YAML block.
 """
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -75,6 +76,8 @@ def clip(text, limit):
 
 def cmd_list(args):
     items = newest_first(args.dirs)
+    if not args.all:
+        items = [item for item in items if item[2].get('type') != TYPES['raw']]
     for path, _, meta in items[:args.limit]:
         print(f"{path}  [{meta.get('type', 'no type')}]  {clip(describe(path, meta), 120)}")
     if len(items) > args.limit:
@@ -116,12 +119,13 @@ def window(block, words, limit):
 
 def search(dirs, words, max_chars, per_hit):
     words = [w.lower() for w in words]
-    hits = []
+    hits, seen = [], set()
     for age, (path, text, _) in enumerate(newest_first(dirs)):
         for line, block in passages(text):
             lower = block.lower()
             found = [w for w in words if w in lower]
-            if found:
+            if found and block not in seen:
+                seen.add(block)
                 count = sum(lower.count(w) for w in found)
                 hits.append((-len(found), -count, age, line, path, block))
     hits.sort(key=lambda hit: hit[:4])
@@ -193,7 +197,9 @@ def cmd_add_type(args):
     for path in changed:
         kind = TYPES.get(path.resolve().parent.name, 'Note')
         if args.write:
+            before = path.stat()
             path.write_text(typed(read(path), kind), encoding='utf-8')
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
         print(f"{'added' if args.write else 'would add'} type: {kind} -> {path}")
     if changed and not args.write:
         print('Run again with --write to apply.')
@@ -235,6 +241,7 @@ def main(argv=None):
     listing = commands.add_parser('list')
     listing.add_argument('dirs', nargs='*', default=DEFAULT_DIRS)
     listing.add_argument('-n', '--limit', type=int, default=20)
+    listing.add_argument('--all', action='store_true', help='include transcripts')
     listing.set_defaults(run=cmd_list)
 
     finding = commands.add_parser('search')

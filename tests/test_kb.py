@@ -33,8 +33,8 @@ class KbTest(unittest.TestCase):
         return code, out.getvalue()
 
     def test_search_stays_within_budget_as_history_grows(self):
-        turn = '> what about the cache\n\n' + 'cache detail ' * 500 + '\n\n'
-        self.write('raw/2026-01-01-a.md', '---\ntype: Session Transcript\n---\n\n## LOG\n\n' + turn * 50)
+        turns = ''.join(f'> cache question {n}\n\n' + 'cache detail ' * 500 + '\n\n' for n in range(50))
+        self.write('raw/2026-01-01-a.md', '---\ntype: Session Transcript\n---\n\n## LOG\n\n' + turns)
         for limit in (200, 1000, 4000):
             out = kb.search([str(self.sessions)], ['cache'], limit, 800)
             self.assertLessEqual(len(out), limit)
@@ -56,6 +56,24 @@ class KbTest(unittest.TestCase):
         self.write('2026-01-02-b.md', '# one\nalpha alpha alpha\n# two\nalpha beta\n')
         out = kb.search([str(self.sessions)], ['alpha', 'beta'], 1000, 500)
         self.assertLess(out.index('# two'), out.index('# one'))
+
+    def test_repeated_passage_is_shown_once(self):
+        for name in ('2026-01-01-a.md', '2026-01-02-b.md'):
+            self.write(name, '# same\nrepeated words\n')
+        out = kb.search([str(self.sessions)], ['repeated'], 1000, 500)
+        self.assertEqual(out.count('repeated words'), 1)
+
+    def test_list_leaves_out_transcripts_unless_asked(self):
+        self.write('2026-01-01-a.md', '---\ntype: Session\n---\n')
+        self.write('raw/2026-01-01-a.md', '---\ntype: Session Transcript\n---\n')
+        self.assertNotIn('raw', self.run_kb('list', str(self.sessions))[1])
+        self.assertIn('raw', self.run_kb('list', str(self.sessions), '--all')[1])
+
+    def test_add_type_keeps_the_modification_time(self):
+        path = self.write('2026-01-01-a.md', 'text\n')
+        os.utime(path, (1000, 1000))
+        self.run_kb('add-type', str(self.sessions), '--write')
+        self.assertEqual(path.stat().st_mtime, 1000)
 
     def test_no_match_says_so(self):
         self.assertEqual(kb.search([str(self.sessions)], ['zzz'], 500, 500), 'No matches.')
