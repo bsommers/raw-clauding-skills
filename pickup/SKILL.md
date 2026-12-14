@@ -41,7 +41,15 @@ Most pickups don't need this because the active task doc's observations and sess
 
 ### 3. Find the last session
 
-Check the task doc's **SESSION INDEX** (if it has one). Read the most recent session transcript, or the most recent two if they're short.
+Check the task doc's **SESSION INDEX** (if it has one), or run `python3 .claude/skills/distill/kb.py list sessions -n 5`. Read the recap of the most recent session (`sessions/{name}.md`).
+
+Then sample the transcript within a budget. Never load it whole:
+
+- `kb.py tail sessions/raw/{name}.md` shows how it ended.
+- `kb.py search WORD... --in sessions` finds the passages about today's topic.
+- A question that needs more than that goes to `/distill`.
+
+Older session files that hold the recap and the LOG together work with the same commands.
 
 What to look for in session transcripts:
 - **Energy and direction** — excited, frustrated, exploring, sprinting?

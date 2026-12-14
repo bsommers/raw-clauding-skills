@@ -66,7 +66,7 @@ All task-doc maintenance in one pass. In all task docs touched this session (not
 - System-level patterns already routed in Step 1
 
 **YAML:**
-- Status update if done: `status: done`
+- Status update if done: `task_status: done`
 - Tag review: update tags to reflect what the session actually covered. Sessions drift and topic tags are how future-you finds the thread. No cap on number, findability over tidiness.
 
 **SESSION INDEX:**
@@ -75,7 +75,7 @@ All task-doc maintenance in one pass. In all task docs touched this session (not
 ### 3. Close out finished work (if applicable)
 
 If a task is done-done:
-- Update YAML: `status: done`
+- Update YAML: `task_status: done`
 - Move to `tasks/_done/`; the thinking is worth keeping
 - Check for follow-up work it unlocked
 
@@ -98,10 +98,23 @@ Update `ALIVE.md` with a pointer for next-you (human and AI):
 
 **Do this last so the full wrap is in the session before /sync pulls from it.**
 
-1. **Create the session file** at the name you picked up front, from the `/sync` template: YAML (date, tags, summary), a **RECAP** of what happened, and an empty `## LOG` header.
-2. **Run `/sync` on it.** It fills the LOG with the whole conversation and records the `session_id` in the YAML, so any later refresh stays on this session.
+1. **Write the recap** to the name you picked up front. It is short, and it is what `/pickup` reads:
+   ```markdown
+   ---
+   type: Session
+   date: {YYYY-MM-DD}
+   tags: [{tag}]
+   description: {one line on what happened}
+   sources:
+     - id: transcript
+       resource: raw/{same-file-name}.md
+   ---
 
-The wrap itself is part of the session — decisions made, items reordered, observations noted. If you capture before wrapping, you lose the wrap. And if the conversation keeps going after the wrap, run `/sync` on the same file again; it replaces the LOG, so it's always safe.
+   ## RECAP
+   ```
+2. **Extract the transcript into its own file:** `python3 .claude/skills/sync/extract-session.py sessions/raw/{same-file-name}.md`. The script creates it. **Never Write, Edit or Read that file yourself:** a file you have opened can be re-injected into context when the script rewrites it.
+
+The wrap itself is part of the session — decisions made, items reordered, observations noted. If you capture before wrapping, you lose the wrap. And if the conversation keeps going after the wrap, run `/sync` on the transcript file again; it replaces the LOG, so it's always safe.
 
 ---
 
@@ -112,9 +125,9 @@ The wrap itself is part of the session — decisions made, items reordered, obse
 0. **Surface + Compound (AI first)** — what's alive? what patterns emerged? Name everything.
 1. **Route home** — patterns → rules, friction → fix now, ideas → ai/, threads → ALIVE.
 2. **Update task docs** — refresh the NOW · DECIDED · OPEN block, HOW (pending/completed), observations (task-specific), YAML (status + tags), SESSION INDEX line.
-3. **Close out finished work** — `status: done`, move to `tasks/_done/`.
+3. **Close out finished work** — `task_status: done`, move to `tasks/_done/`.
 4. **Handoff** — `ALIVE.md` (1-3 start points + last session breadcrumb), then sweep for ripples.
-5. **Capture** — create the file (YAML + RECAP + empty `## LOG`), then `/sync` it.
+5. **Capture** — write the recap file, then `/sync` into `sessions/raw/`.
 
 **Capture (LAST) = full session in the LOG.** Everything above gets captured.
 

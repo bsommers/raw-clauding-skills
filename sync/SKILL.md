@@ -24,6 +24,18 @@ Not for: judgment work. /sync is just the refresh action, isolated.
 
 ---
 
+## Keep the transcript out of context
+
+The script writes the file directly; only its status lines reach the AI. Keep it that way:
+
+- Point it at `sessions/raw/{name}.md`, and keep the recap in `sessions/{name}.md`.
+- Never Read, `cat`, Write or Edit a file under `sessions/raw/`. To look inside, use `/distill` or `.claude/skills/distill/kb.py search`.
+- The transcript holds what was said and which tools ran, not tool output or hidden reasoning.
+
+The examples below that name `sessions/{name}.md` as the output apply to the `raw/` path.
+
+---
+
 ## What capture looks like
 
 A full transcript of each session. Verbatim. Both voices. No compression. No summarizing. Full thinking maps.

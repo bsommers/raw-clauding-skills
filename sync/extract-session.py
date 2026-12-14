@@ -520,7 +520,7 @@ def main():
             # New file: record the session and include the header, so every
             # later run refreshes the same session in place
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(f"---\nsession_id: {session_id}\n---\n\n## LOG\n" + formatted)
+            output_path.write_text(f"---\ntype: Session Transcript\nsession_id: {session_id}\n---\n\n## LOG\n" + formatted)
             print(f"Wrote to: {output_file}", file=sys.stderr)
     else:
         print(formatted)

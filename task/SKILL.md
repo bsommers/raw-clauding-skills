@@ -26,6 +26,7 @@ Create a task doc from natural language. A thinking log that accumulates context
 
 ```markdown
 ---
+type: Task
 project: {project-name}     # when the task feeds a named project; also the filename prefix
 # OR
 area: {area-name}           # when there's no specific project (personal, system, tools)
@@ -33,7 +34,7 @@ tags:
   - {tag1}
   - {tag2}
 priority: {P0|P1|P2|P3}
-status: todo
+task_status: todo
 created_date: {YYYY-MM-DD}
 ---
 

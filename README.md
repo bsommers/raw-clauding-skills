@@ -59,6 +59,12 @@ And if you organize differently, just adjust the paths in the skill files to mat
 
 ---
 
+## Changes in this fork
+
+This is a fork of [lsnackerman/raw-clauding-skills](https://github.com/lsnackerman/raw-clauding-skills) by Laura Esquibel Ackerman, under the same CC BY-SA 4.0 license. It adds `/distill`, size-capped recall, and Open Knowledge Format frontmatter. See [docs/PROPOSAL.md](docs/PROPOSAL.md).
+
+---
+
 ## Getting started
 
 ### Claude Code (terminal, or the Code tab in the Claude Desktop app)
@@ -67,7 +73,7 @@ Symlink each skill folder so they're available as slash commands:
 
 ```bash
 mkdir -p .claude/skills
-for skill in explore floor fresh-eyes gut pickup pulse sync task wrap; do
+for skill in distill explore floor fresh-eyes gut pickup pulse sync task wrap; do
   ln -sfn "/path/to/raw-clauding-skills/$skill" ".claude/skills/$skill"
 done
 ```
