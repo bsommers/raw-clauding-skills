@@ -107,14 +107,25 @@ def passages(text):
 
 
 def window(block, words, limit):
-    """At most `limit` characters of a passage, centred near its first match."""
+    """At most `limit` characters of a passage, around its densest matches.
+
+    The best stretch has the most different words, then the most matches; a tie
+    goes to the earliest.
+    """
     if len(block) <= limit:
         return block
     lower = block.lower()
-    first = min((lower.find(w) for w in words if w in lower), default=0)
-    start = max(0, min(first - limit // 4, len(block) - limit))
-    piece = block[start:start + limit - 2]
-    return ('…' if start else '') + piece + ('…' if start + limit - 2 < len(block) else '')
+    size = limit - 2  # room for an ellipsis at each end
+    pattern = '|'.join(re.escape(w) for w in words)
+    best, start = (0, 0), 0
+    for match in re.finditer(pattern, lower):
+        begin = max(0, min(match.start() - size // 4, len(block) - size))
+        piece = lower[begin:begin + size]
+        score = (sum(w in piece for w in words), sum(piece.count(w) for w in words))
+        if score > best:
+            best, start = score, begin
+    piece = block[start:start + size]
+    return ('…' if start else '') + piece + ('…' if start + size < len(block) else '')
 
 
 def search(dirs, words, max_chars, per_hit):

@@ -46,6 +46,13 @@ class KbTest(unittest.TestCase):
         self.assertIn('word word', out)
         self.assertLessEqual(len(out), 300)
 
+    def test_long_passage_is_shown_where_the_words_cluster(self):
+        body = ('why is context costly?\n' + 'filler ' * 300
+                + '\nthe context is costly because it is read back\n' + 'filler ' * 300)
+        self.write('2026-01-01-a.md', '# one\n' + body)
+        out = kb.search([str(self.sessions)], ['context', 'costly', 'read'], 1000, 300)
+        self.assertIn('because it is read back', out)
+
     def test_search_returns_the_matching_exchange_with_its_line(self):
         self.write('raw/2026-01-01-a.md', '## LOG\n\n> about fonts\n\nserif\n\n> about ports\n\nuse 8080\n')
         out = kb.search([str(self.sessions)], ['8080'], 1000, 500)
